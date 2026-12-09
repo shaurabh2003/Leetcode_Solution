@@ -1,25 +1,19 @@
-import java.util.Stack;
+
 
 class MyQueue {
-
-    Stack<Integer> s1 = new Stack<>();
-    Stack<Integer> s2 = new Stack<>();
+    private Stack<Integer> s1;
+    private Stack<Integer> s2;
 
     public MyQueue() {
-
+        s1 = new Stack<>();
+        s2 = new Stack<>();
     }
 
     public void push(int x) {
-
-        // Step 1: Move s1 elements to s2
         while (!s1.isEmpty()) {
             s2.push(s1.pop());
         }
-
-        // Step 2: Insert new element
         s1.push(x);
-
-        // Step 3: Move elements back to s1
         while (!s2.isEmpty()) {
             s1.push(s2.pop());
         }
@@ -37,3 +31,4 @@ class MyQueue {
         return s1.isEmpty();
     }
 }
+
