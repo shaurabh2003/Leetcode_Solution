@@ -14,21 +14,23 @@
  * }
  */
 class Solution {
-    public int height(TreeNode r) {
-        if (r == null)
-            return 0;
-        int a = height(r.left);
-        int b = height(r.right);
-        return a > b ? a + 1 : b + 1;
+    public boolean isBalanced(TreeNode root) {
+        return dfsHeight(root) != -1;
     }
 
-    public boolean isBalanced(TreeNode root) {
-        if (root == null)
-            return true;
-        if (Math.abs(height(root.left) - height(root.right)) > 1)
-            return false;
-        if (isBalanced(root.left) && isBalanced(root.right))
-            return true;
-        return false;
+    private int dfsHeight(TreeNode node) {
+        if (node == null) return 0;
+
+        int leftHeight = dfsHeight(node.left);
+        if (leftHeight == -1) return -1;
+
+        int rightHeight = dfsHeight(node.right);
+        if (rightHeight == -1) return -1;
+
+        if (Math.abs(leftHeight - rightHeight) > 1) {
+            return -1;
+        }
+
+        return 1 + Math.max(leftHeight, rightHeight);
     }
 }
