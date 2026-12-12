@@ -1,47 +1,55 @@
+class DSU {
+    private final int[] parent, rank;
+
+    DSU(int n) {
+        parent = IntStream.range(0, n).toArray();
+        rank = new int[n];
+    }
+
+    int find(int x) {
+        while (parent[x] != x) x = parent[x] = parent[parent[x]];
+        return x;
+    }
+
+    void union(int x, int y) {
+        x = find(x);
+        y = find(y);
+        if (x == y) return;
+        if (rank[x] < rank[y]) {
+            int t = x;
+            x = y;
+            y = t;
+        }
+        parent[y] = x;  // lower tree goes under the higher one
+        if (rank[x] == rank[y]) rank[x]++;
+    }
+}
+
 class Solution {
-    private int[] parent;
-
-    private int find(int x) {
-        if (parent[x] == x) return x;
-        return parent[x] = find(parent[x]);
-    }
-
-    private void unite(int a, int b) {
-        int ra = find(a);
-        int rb = find(b);
-        if (ra != rb) parent[ra] = rb;
-    }
-
     public String smallestStringWithSwaps(String s, List<List<Integer>> pairs) {
         int n = s.length();
-        parent = new int[n];
-        for (int i = 0; i < n; i++) parent[i] = i;
+        DSU dsu = new DSU(n);
+        for (List<Integer> pair : pairs) dsu.union(pair.get(0), pair.get(1));
 
-        for (List<Integer> p : pairs) {
-            unite(p.get(0), p.get(1));
-        }
-
-        Map<Integer, List<Integer>> groups = new HashMap<>();
+        int[] root = IntStream.range(0, n).map(dsu::find).toArray();  // root[i]: the root of i's group
+        StringBuilder[] letters = new StringBuilder[n];  // letters[root]: the letters of its group
         for (int i = 0; i < n; i++) {
-            groups.computeIfAbsent(find(i), k -> new ArrayList<>()).add(i);
+            if (letters[root[i]] == null) letters[root[i]] = new StringBuilder();
+            letters[root[i]].append(s.charAt(i));
         }
-
-        char[] res = s.toCharArray();
-        for (List<Integer> idxs : groups.values()) {
-            int[] charCount = new int[26];
-            for (int idx : idxs) {
-                charCount[s.charAt(idx) - 'a']++;
-            }
-            Collections.sort(idxs);
-            int charIdx = 0;
-            for (int c = 0; c < 26; c++) {
-                char ch = (char) ('a' + c);
-                while (charCount[c] > 0) {
-                    res[idxs.get(charIdx++)] = ch;
-                    charCount[c]--;
-                }
-            }
+        for (StringBuilder chars : letters) {
+            if (chars == null) continue;
+            char[] sorted = chars.toString().toCharArray();
+            Arrays.sort(sorted);
+            chars.setLength(0);
+            chars.append(sorted).reverse();  // the smallest letter ends on top
         }
-        return new String(res);
+        StringBuilder result = new StringBuilder(n);
+        for (int r : root) {
+            StringBuilder chars = letters[r];
+            result.append(chars.charAt(chars.length() - 1));
+            chars.setLength(chars.length() - 1);
+        }
+        return result.toString();
     }
 }
