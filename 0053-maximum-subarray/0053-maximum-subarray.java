@@ -1,14 +1,18 @@
 class Solution {
     public int maxSubArray(int[] nums) {
-        int ms=Integer.MIN_VALUE;
-        int cs=0;
-     for(int i=0;i<nums.length;i++){
-        cs+=nums[i];
-        ms=Math.max(cs,ms);
-        if(cs<0){
-            cs=0;
+        // Kadane's Algorithm
+        int bestEnding = nums[0];
+        int ans = nums[0];
+
+        for (int i = 1; i < nums.length; i++) {
+
+            int v1 = bestEnding + nums[i];
+            int v2 = nums[i];
+
+            bestEnding = Math.max(v1, v2);
+            ans = Math.max(bestEnding, ans);
         }
-     }
-     return ms;
-     }
+
+        return ans;
+    }
 }
