@@ -23,6 +23,7 @@ good
 <strong>Input:</strong> x = 120
 <strong>Output:</strong> 21
 </pre>
+good explanation 
 
 <p>&nbsp;</p>
 <p><strong>Constraints:</strong></p>
